@@ -7,7 +7,9 @@ A minimalist open-source alternative to Canny / Frill.
 
 [Live demo](https://feedbackflow.vercel.app) · [Public board](https://feedbackflow.vercel.app/b/demo) · [Roadmap](https://feedbackflow.vercel.app/b/demo/roadmap)
 
-[![CI](https://github.com/<your-handle>/feedbackflow/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-handle>/feedbackflow/actions)
+> Demo account: `demo@feedbackflow.app` (magic link, no password)
+
+[![CI](https://github.com/Yentec/FeedbackFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/Yentec/FeedbackFlow/actions)
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
@@ -97,6 +99,7 @@ cp .env.example .env.local
 
 npm run db:migrate
 npm run db:seed
+# Demo account: demo@feedbackflow.app
 npm run dev
 ```
 
