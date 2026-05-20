@@ -1,30 +1,145 @@
+<div align="center">
+
 # FeedbackFlow
 
-> Collect, prioritize, and ship product feedback. A minimalist Canny/Frill alternative.
+**Collect, prioritize, and ship product feedback.**
+A minimalist open-source alternative to Canny / Frill.
 
-[![CI](https://github.com/yentec/feedbackflow/actions/workflows/ci.yml/badge.svg)](https://github.com/yentec/feedbackflow/actions)
+[Live demo](https://feedbackflow.vercel.app) · [Public board](https://feedbackflow.vercel.app/b/demo) · [Roadmap](https://feedbackflow.vercel.app/b/demo/roadmap)
 
-**[Live demo](https://feedbackflow.vercel.app) · [Documentation](#)**
+[![CI](https://github.com/<your-handle>/feedbackflow/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-handle>/feedbackflow/actions)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
+
+![Screenshot](./docs/hero.png)
+
+</div>
+
+---
+
+## Features
+
+- **Public feedback board** — share a link, collect ideas
+- **One-click upvote** with optimistic UI (`useOptimistic`)
+- **Comments** on each post
+- **Status workflow**: Open → Planned → In Progress → Done / Rejected
+- **Public roadmap** auto-generated from post statuses
+- **Admin dashboard** with stats, top posts, status breakdown
+- **Auth**: GitHub OAuth + magic link (Resend)
+- **SEO**: dynamic OG images per board, sitemap, robots
+- **Privacy toggle** to switch a board to private
+- **TypeScript strict** + Zod validation everywhere
+- **Server Actions** (no REST API to maintain)
 
 ## Stack
 
-- Next.js 16 (App Router, Server Components, Server Actions)
-- TypeScript (strict)
-- Auth.js v5 (GitHub + magic link)
-- Prisma + Neon PostgreSQL
-- Tailwind v4 + shadcn/ui
-- Zod, Resend, Vercel
+| Layer       | Choice                                |
+| ----------- | ------------------------------------- |
+| Framework   | Next.js 16 (App Router, RSC)          |
+| Language    | TypeScript (strict, noUncheckedIndex) |
+| Auth        | Auth.js v5 (GitHub + Resend)          |
+| Database    | PostgreSQL on Neon (serverless)       |
+| ORM         | Prisma                                |
+| Validation  | Zod                                   |
+| Styling     | Tailwind v4 + shadcn/ui               |
+| Email       | Resend                                |
+| Deployment  | Vercel                                |
+| Testing     | Vitest                                |
+| CI          | GitHub Actions                        |
+
+## Screenshots
+
+| Public board                  | Roadmap                   |
+| ----------------------------- | ------------------------- |
+| ![](./docs/board.png)         | ![](./docs/roadmap.png)   |
+
+| Admin dashboard               | Post detail               |
+| ----------------------------- | ------------------------- |
+| ![](./docs/dashboard.png)     | ![](./docs/post.png)      |
+
+## Architecture
+```
+src/
+├── app/                  # App Router (routes, layouts, loading, error, OG)
+│   ├── (auth)/           # public auth pages
+│   ├── (dashboard)/      # protected admin pages
+│   ├── (marketing)/      # landing
+│   └── b/[slug]/         # public board + roadmap + post detail
+├── components/
+│   ├── ui/               # shadcn primitives
+│   ├── posts/ board/     # domain components
+├── lib/
+│   ├── auth.ts           # Auth.js config
+│   ├── db.ts             # Prisma singleton
+│   └── validators/       # shared Zod schemas
+└── server/
+├── actions/          # Server Actions (mutations)
+└── queries/          # Read functions for Server Components
+```
+**Key decisions** — see [docs/decisions.md](./docs/decisions.md) for the full log.
+
+- **Server Actions over REST**: types end-to-end, less boilerplate, fewer files
+- **JWT sessions**: required for Auth.js middleware on the Edge runtime
+- **Prisma over Drizzle**: better interview signal, mature DX
+- **No global client store**: RSC + Server Actions remove the need
 
 ## Getting started
 
+Prerequisites: Node 20+, npm, a free [Neon](https://neon.tech) database, a free [Resend](https://resend.com) account, and a [GitHub OAuth app](https://github.com/settings/developers).
+
 ```bash
+git clone https://github.com/Yentec/FeedbackFlow.git
+cd feedbackflow
 npm install
-cp .env.example .env
-# fill in env vars
-npm db:migrate
-npm dev
+cp .env.example .env.local
+# fill in DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_*, AUTH_RESEND_KEY, EMAIL_FROM, CRON_SECRET
+
+npm run db:migrate
+npm run db:seed
+npm run dev
 ```
+
+Then visit `http://localhost:3000` and `http://localhost:3000/b/demo`.
+
+### Generate `AUTH_SECRET` & `CRON_SECRET`
+
+```bash
+openssl rand -base64 32
+```
+
+## Scripts
+
+```bash
+npm run dev          # dev server
+npm run build        # production build
+npm run lint         # ESLint
+npm run typecheck    # tsc --noEmit
+npm test             # Vitest
+npm run db:migrate   # apply migrations
+npm run db:seed      # seed the demo board
+npm run db:studio    # browse the DB
+```
+
+## Deploy
+
+One-click deploy on Vercel:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Yentec/FeedbackFlow.git)
+
+You will need to set all environment variables from `.env.example` in the Vercel project.
+
+## Roadmap
+
+Out of scope for this MVP, but tracked as issues:
+
+- Stripe billing
+- Multi-user teams per board
+- Slack / Discord webhooks on new post
+- Email digests
+- i18n (FR / EN)
+- Full-text search
 
 ## License
 
-MIT
+MIT — see [LICENSE](./LICENSE).
