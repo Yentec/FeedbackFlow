@@ -184,10 +184,11 @@ Modèle : 1 User → 1 Board (relation 1:1 pour ce MVP). Chaque Post appartient 
 
 ## Tests
 
-- **Vitest** pour les Server Actions critiques (`createPost`, `toggleVote`, `changeStatus`). Mock Prisma via `vitest-mock-extended`.
-- **Playwright** pour 1 parcours e2e : login démo → créer post → voter → changer statut.
-- Pas d'objectif de couverture. Cibler la valeur, pas la métrique.
-- Tests dans `src/**/__tests__/*.test.ts` ou colocalisés `*.test.ts` à côté du fichier source.
+- **Vitest** : Server Actions critiques. Mocks Prisma via `vitest-mock-extended`.
+- **Playwright** : 1 happy path + scénarios d'autorisation + scénarios admin.
+- Bypass auth en e2e via provider Credentials conditionnel (`E2E_TEST_MODE=true`) et page `/e2e-login`. Le provider et la page sont actifs uniquement quand la variable d'env est `"true"`, double check au runtime.
+- Base de test : Postgres en Docker avec `tmpfs` (reset entre runs). `e2e/helpers/db.ts` fournit `cleanDatabase` et `seedDemoBoard` appelés en `beforeEach`.
+- `playwright.config.ts` est en `fullyParallel: false` à cause de la base partagée. Si tu paralléllises, isole les bases par worker.
 
 ## Sécurité
 
