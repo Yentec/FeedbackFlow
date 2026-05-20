@@ -1,6 +1,6 @@
 {
   "name": "feedbackflow",
-  "version": "0.7.8",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
