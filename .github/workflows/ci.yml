@@ -31,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.E2E_DIRECT_DATABASE_URL }}
       AUTH_SECRET: test-secret-test-secret-test-secret-test
       AUTH_GITHUB_ID: fake
       AUTH_GITHUB_SECRET: fake
