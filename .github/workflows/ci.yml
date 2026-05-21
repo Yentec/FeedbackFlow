@@ -52,6 +52,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ secrets.E2E_DIRECT_DATABASE_URL }}
       - run: npm run build
       - run: npx playwright test
       - if: failure()
