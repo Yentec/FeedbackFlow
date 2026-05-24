@@ -5,7 +5,7 @@
 **Collect, prioritize, and ship product feedback.**
 A minimalist open-source alternative to Canny / Frill.
 
-[Live demo](https://feedbackflow.vercel.app) · [Public board](https://feedbackflow.vercel.app/b/demo) · [Roadmap](https://feedbackflow.vercel.app/b/demo/roadmap)
+[Live demo](https://feedbackflow-deploy.vercel.app/) · [Public board](https://feedbackflow-deploy.vercel.app/b/demo) · [Roadmap](https://feedbackflow-deploy.vercel.app/b/demo/roadmap)
 
 > Demo account: `demo@feedbackflow.app` (magic link, no password)
 
