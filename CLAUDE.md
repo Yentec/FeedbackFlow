@@ -47,27 +47,26 @@ Avant tout commit : `pnpm lint && pnpm typecheck && pnpm build` doivent passer. 
 ### Structure
 
 ```
-src/
-├── app/
-│   ├── (auth)/            # login, verify
-│   ├── (marketing)/       # landing publique
-│   ├── (dashboard)/       # privé, protégé par middleware
-│   ├── b/[slug]/          # board public d'un utilisateur
-│   └── api/auth/          # NextAuth uniquement
-├── components/
-│   ├── ui/                # shadcn (généré, ne pas modifier sans raison)
-│   ├── posts/ board/ shared/
-├── lib/
-│   ├── auth.ts            # config NextAuth
-│   ├── db.ts              # singleton Prisma
-│   ├── env.ts             # @t3-oss/env-nextjs
-│   ├── validators/        # schémas Zod partagés
-│   └── utils.ts
-├── server/
-│   ├── actions/           # Server Actions ("use server"), mutations
-│   └── queries/           # fonctions de lecture réutilisables (Server only)
-├── types/
-└── middleware.ts
+app/
+├── (auth)/            # login, verify
+├── (marketing)/       # landing publique
+├── (dashboard)/       # privé, protégé par middleware
+├── b/[slug]/          # board public d'un utilisateur
+└── api/auth/          # NextAuth uniquement
+components/
+├── ui/                # shadcn (généré, ne pas modifier sans raison)
+├── posts/ board/ shared/
+lib/
+├── auth.ts            # config NextAuth
+├── db.ts              # singleton Prisma
+├── ratelimit.ts       # Upstash Redis — limiteurs createPost et toggleVote
+├── validators/        # schémas Zod partagés
+└── utils.ts
+server/
+├── actions/           # Server Actions ("use server"), mutations
+└── queries/           # fonctions de lecture réutilisables (Server only)
+types/
+middleware.ts
 ```
 
 **Règle clé** : séparation stricte `server/actions` (écriture, `"use server"`) vs `server/queries` (lecture, appelables depuis Server Components). Ne pas mélanger.
@@ -75,7 +74,7 @@ src/
 ### Flux de données
 
 1. **Lecture** : Server Component → `server/queries/*` → Prisma. Pas de fetch côté client pour les données initiales.
-2. **Écriture** : Client Component → Server Action (`server/actions/*`) → Zod parse → Prisma → `revalidatePath`/`revalidateTag`.
+2. **Écriture** : Client Component → Server Action (`server/actions/*`) → Zod parse → auth → rate limit → Prisma → `revalidatePath`/`revalidateTag`.
 3. **État** : pas de store global. `useState` + `useOptimistic` + Server Actions suffisent à cette échelle. Ne pas introduire Zustand/Redux/Jotai.
 
 ### Conventions Next.js
@@ -148,7 +147,7 @@ export async function createPost(input: z.infer<typeof schema>) {
 
 ### Validation
 
-Tous les schémas Zod réutilisables vont dans `src/lib/validators/`. Un fichier par domaine (`posts.ts`, `boards.ts`). Les Server Actions importent depuis là, jamais de schéma inline pour des entités principales.
+Tous les schémas Zod réutilisables vont dans `lib/validators/`. Un fichier par domaine (`posts.ts`, `boards.ts`). Les Server Actions importent depuis là, jamais de schéma inline pour des entités principales.
 
 ### Erreurs UI
 
@@ -193,7 +192,7 @@ Modèle : 1 User → 1 Board (relation 1:1 pour ce MVP). Chaque Post appartient 
 ## Sécurité
 
 - `@t3-oss/env-nextjs` pour valider toutes les variables d'env au boot.
-- Rate limiting (Upstash Redis) sur : envoi de magic link, création de post, vote. Clé = userId si auth, sinon IP.
+- Rate limiting (Upstash Redis) sur : création de post (`createPost`), vote (`toggleVote`). Clé = `userId` (auth requise dans les deux cas). Magic link : hors scope — géré séparément dans le flow Auth.js si besoin.
 - CSRF géré nativement par Auth.js et Server Actions (Next.js).
 - Jamais de secret dans le client. Toute variable côté client doit être préfixée `NEXT_PUBLIC_`.
 - Ne pas logger d'emails ou de données utilisateur en production.
@@ -229,7 +228,7 @@ Si une demande tombe dans cette liste, le signaler et demander confirmation avan
 
 ## Bonus envisagés (à ne traiter qu'après MVP stable)
 
-Par ordre de priorité : OG images dynamiques, dark mode, emails transactionnels (React Email + Resend), rate limiting Upstash, webhook sortant Slack, export CSV, recherche full-text Postgres, Storybook, e2e Playwright étendu.
+Par ordre de priorité : OG images dynamiques, dark mode, emails transactionnels (React Email + Resend), webhook sortant Slack, export CSV, recherche full-text Postgres, Storybook, e2e Playwright étendu.
 
 ## Style de réponse attendu
 
